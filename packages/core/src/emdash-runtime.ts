@@ -1215,6 +1215,13 @@ export class EmDashRuntime {
 					fieldTypes: string[];
 					elements?: Element[];
 				}>;
+				editorPanels?: Array<{
+					id: string;
+					label: string;
+					icon?: string;
+					collections?: string[];
+					order?: number;
+				}>;
 			}
 		> = {};
 
@@ -1241,6 +1248,7 @@ export class EmDashRuntime {
 				dashboardWidgets: plugin.admin?.widgets,
 				portableTextBlocks: plugin.admin?.portableTextBlocks,
 				fieldWidgets: plugin.admin?.fieldWidgets,
+				editorPanels: plugin.admin?.editorPanels,
 			};
 		}
 

@@ -1101,6 +1101,25 @@ export interface PluginAdminConfig {
 	portableTextBlocks?: PortableTextBlockConfig[];
 	/** Field widget types this plugin provides */
 	fieldWidgets?: FieldWidgetConfig[];
+	/** Editor sidebar panels this plugin provides */
+	editorPanels?: EditorPanelConfig[];
+}
+
+/**
+ * Configuration for an editor sidebar panel contributed by a plugin.
+ * Rendered in the content editor sidebar after core sections.
+ */
+export interface EditorPanelConfig {
+	/** Panel identifier (unique within the plugin) */
+	id: string;
+	/** Human-readable label shown as the section heading */
+	label: string;
+	/** Optional icon key */
+	icon?: string;
+	/** Collections this panel applies to. Omit for all collections. */
+	collections?: string[];
+	/** Sort order among plugin panels. Lower numbers first. Default: 100 */
+	order?: number;
 }
 
 /**
@@ -1260,6 +1279,8 @@ export interface PluginAdminExports {
 	widgets?: Record<string, JSX.Element>;
 	pages?: Record<string, JSX.Element>;
 	fields?: Record<string, JSX.Element>;
+	/** Editor sidebar panel components, keyed by panel ID */
+	panels?: Record<string, JSX.Element>;
 }
 
 // =============================================================================

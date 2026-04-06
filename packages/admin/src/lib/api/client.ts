@@ -99,6 +99,14 @@ export interface AdminManifest {
 				fieldTypes: string[];
 				elements?: import("@emdash-cms/blocks").Element[];
 			}>;
+			/** Editor sidebar panels */
+			editorPanels?: Array<{
+				id: string;
+				label: string;
+				icon?: string;
+				collections?: string[];
+				order?: number;
+			}>;
 			/** Block types for Portable Text editor */
 			portableTextBlocks?: Array<{
 				type: string;

@@ -9,11 +9,21 @@
 import * as React from "react";
 import { createContext, useContext } from "react";
 
+/** Props passed to plugin editor sidebar panels */
+export interface EditorPanelProps {
+	item: Record<string, unknown> | null;
+	collection: string;
+	formData: Record<string, unknown>;
+	hasSeo: boolean;
+	isNew: boolean;
+}
+
 /** Shape of a plugin's admin exports */
 export interface PluginAdminModule {
 	widgets?: Record<string, React.ComponentType>;
 	pages?: Record<string, React.ComponentType>;
 	fields?: Record<string, React.ComponentType>;
+	panels?: Record<string, React.ComponentType<EditorPanelProps>>;
 }
 
 /** All plugin admin modules keyed by plugin ID */
@@ -80,4 +90,60 @@ export function usePluginHasWidgets(pluginId: string): boolean {
 	const admins = useContext(PluginAdminContext);
 	const widgets = admins[pluginId]?.widgets;
 	return widgets !== undefined && Object.keys(widgets).length > 0;
+}
+
+/**
+ * Get all editor sidebar panels for a given collection.
+ * Filters by collection, sorts by order.
+ */
+export function useEditorPanels(
+	collection: string,
+	manifest: { plugins: Record<string, { enabled?: boolean; editorPanels?: Array<{ id: string; label: string; icon?: string; collections?: string[]; order?: number }> }> } | null,
+): Array<{
+	pluginId: string;
+	panelId: string;
+	label: string;
+	Component: React.ComponentType<EditorPanelProps>;
+}> {
+	const admins = useContext(PluginAdminContext);
+
+	return React.useMemo(() => {
+		if (!manifest) return [];
+
+		const panels: Array<{
+			pluginId: string;
+			panelId: string;
+			label: string;
+			order: number;
+			Component: React.ComponentType<EditorPanelProps>;
+		}> = [];
+
+		for (const [pluginId, pluginManifest] of Object.entries(manifest.plugins)) {
+			if (!pluginManifest.editorPanels) continue;
+			if (pluginManifest.enabled === false) continue;
+
+			const pluginModule = admins[pluginId];
+			if (!pluginModule?.panels) continue;
+
+			for (const panelConfig of pluginManifest.editorPanels) {
+				if (panelConfig.collections && !panelConfig.collections.includes(collection)) {
+					continue;
+				}
+
+				const Component = pluginModule.panels[panelConfig.id];
+				if (!Component) continue;
+
+				panels.push({
+					pluginId,
+					panelId: panelConfig.id,
+					label: panelConfig.label,
+					order: panelConfig.order ?? 100,
+					Component,
+				});
+			}
+		}
+
+		panels.sort((a, b) => a.order - b.order || a.pluginId.localeCompare(b.pluginId));
+		return panels;
+	}, [admins, manifest, collection]);
 }

@@ -34,7 +34,7 @@ import type {
 	TranslationSummary,
 } from "../lib/api";
 import { getPreviewUrl, getDraftStatus } from "../lib/api";
-import { usePluginAdmins } from "../lib/plugin-context.js";
+import { usePluginAdmins, useEditorPanels } from "../lib/plugin-context.js";
 import { cn, slugify } from "../lib/utils";
 import { BlockKitFieldWidget } from "./BlockKitFieldWidget.js";
 import { DocumentOutline } from "./editor/DocumentOutline";
@@ -219,6 +219,9 @@ export function ContentEditor({
 
 	// Track portableText editor for document outline
 	const [portableTextEditor, setPortableTextEditor] = React.useState<Editor | null>(null);
+
+	// Plugin editor sidebar panels
+	const editorPanels = useEditorPanels(collection, manifest ?? null);
 
 	// Block sidebar state – when a block (e.g. image) requests sidebar space, this holds
 	// the panel data. When non-null the sidebar shows the block panel instead of the
@@ -890,6 +893,22 @@ export function ContentEditor({
 									<SeoPanel seo={item?.seo} onChange={onSeoChange} />
 								</div>
 							)}
+
+							{/* Plugin editor sidebar panels */}
+							{editorPanels.map(({ pluginId, panelId, label, Component }) => (
+								<div key={`${pluginId}:${panelId}`} className="p-4 border-t">
+									<h3 className="mb-4 font-semibold">{label}</h3>
+									<PluginFieldErrorBoundary fieldKind={`${pluginId}:${panelId}`}>
+										<Component
+											item={item as Record<string, unknown> | null}
+											collection={collection}
+											formData={formData}
+											hasSeo={hasSeo}
+											isNew={!!isNew}
+										/>
+									</PluginFieldErrorBoundary>
+								</div>
+							))}
 
 							{/* Document outline - shown when editing content with portableText */}
 							{portableTextEditor && (
